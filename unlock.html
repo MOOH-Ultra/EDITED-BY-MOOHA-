@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>صفحة التحقق</title>
+  <style>
+    :root{--bg:#0b1020;--card:#0f1724;--accent:#ff6b6b;color-scheme:dark}
+    html,body{height:100%;margin:0;font-family:Segoe UI,Roboto,"Noto Kufi Arabic",sans-serif;background:linear-gradient(180deg,#071124 0%,#0b1020 100%);color:#e6eef8}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{background:rgba(255,255,255,0.03);padding:28px;border-radius:12px;box-shadow:0 6px 30px rgba(2,6,23,0.6);width:100%;max-width:520px;text-align:center}
+    h1{margin:0 0 12px;font-size:20px}
+    label{display:block;text-align:right;margin:8px 0;color:#cfe6ff}
+    input[type="password"]{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;font-size:16px;box-sizing:border-box}
+    button{margin-top:12px;padding:10px 16px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+    .message{margin-top:18px;font-size:18px}
+    .countdown{font-weight:700;margin-top:10px}
+    .small{font-size:13px;color:#98b6d6;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <h1>أدخل الكود لفتح الموقع</h1>
+      <label for="codeInput">الكود:</label>
+      <input id="codeInput" type="password" placeholder="اكتب الكود هنا" inputmode="numeric" />
+      <button id="openBtn">افتح الموقع</button>
+      <div class="message" id="msg" aria-live="polite"></div>
+      <div class="small">الكود مطلوب لفتح الصفحة.</div>
+    </div>
+  </div>
+
+  <script>
+    const CORRECT_CODE = "3245";
+
+    const openBtn = document.getElementById('openBtn');
+    const input = document.getElementById('codeInput');
+    const msg = document.getElementById('msg');
+    const card = document.getElementById('card');
+
+    function showFinalScreen() {
+      card.innerHTML = `
+        <h1>ضيعت  وقتك   اج
+        كون  غي رحت حفضت خير من ذا التمنييك نيك مك)</h1>
+        <div class="countdown" id="cd">يغادر الموقع خلال <span id="seconds">10</span> ثانية</div>
+        <div class="small">سيتم الخروج تلقائياً.</div>
+      `;
+      let sec = 10;
+      const secSpan = document.getElementById('seconds');
+
+      const t = setInterval(() => {
+        sec--;
+        secSpan.textContent = sec;
+        if (sec <= 0) {
+          clearInterval(t);
+          try { window.close(); } catch(e){}
+          try { location.replace('about:blank'); } catch(e){
+            location.href = 'https://www.google.com/';
+          }
+        }
+      }, 1000);
+    }
+
+    openBtn.addEventListener('click', () => {
+      const val = input.value.trim();
+      if (!val) {
+        msg.textContent = "الرجاء كتابة الكود.";
+        return;
+      }
+      if (val === CORRECT_CODE) {
+        showFinalScreen();
+      } else {
+        msg.textContent = "الكود غير صحيح.";
+        input.value = "";
+        input.focus();
+      }
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') openBtn.click();
+    });
+  </script>
+</body>
+</html>
